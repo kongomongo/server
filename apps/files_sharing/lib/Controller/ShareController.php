@@ -553,6 +553,8 @@ class ShareController extends AuthPublicShareController {
 				$subject = Downloads::SUBJECT_PUBLIC_SHARED_FOLDER_DOWNLOADED;
 				$parameters[] = $remoteAddressHash;
 			}
+			// svk: log IP address on download
+			array_push($parameters, $_SERVER['REMOTE_ADDR']);
 		}
 
 		$this->publishActivity($subject, $parameters, $share->getSharedBy(), $fileId, $userPath);
