@@ -160,6 +160,9 @@ class BeforeNodeReadListener implements IEventListener {
 			return;
 		}
 
+		// svk: log IP address on download
+		array_push($parameters, $this->request->getRemoteAddress());
+
 		$this->publishActivity($subject, $parameters, $share->getSharedBy(), $fileId, $userPath);
 
 		if ($share->getShareOwner() !== $share->getSharedBy()) {

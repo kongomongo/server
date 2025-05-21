@@ -26,10 +26,10 @@ class Downloads extends Base {
 
 		if ($event->getSubject() === self::SUBJECT_PUBLIC_SHARED_FILE_DOWNLOADED
 			|| $event->getSubject() === self::SUBJECT_PUBLIC_SHARED_FOLDER_DOWNLOADED) {
-			$subject = $this->l->t('Downloaded via public link');
+			$subject = $this->l->t('Downloaded via public link ({gk_ip})');
 		} elseif ($event->getSubject() === self::SUBJECT_SHARED_FILE_BY_EMAIL_DOWNLOADED
 			|| $event->getSubject() === self::SUBJECT_SHARED_FOLDER_BY_EMAIL_DOWNLOADED) {
-			$subject = $this->l->t('Downloaded by {email}');
+			$subject = $this->l->t('Downloaded by {email} ({gk_ip})');
 		} else {
 			throw new \InvalidArgumentException();
 		}
@@ -57,16 +57,16 @@ class Downloads extends Base {
 		if ($event->getSubject() === self::SUBJECT_PUBLIC_SHARED_FILE_DOWNLOADED
 			|| $event->getSubject() === self::SUBJECT_PUBLIC_SHARED_FOLDER_DOWNLOADED) {
 			if (!isset($parsedParameters['remote-address-hash']['type'])) {
-				$subject = $this->l->t('{file} downloaded via public link');
+				$subject = $this->l->t('{file} downloaded by {gk_ip} via public link');
 				$this->setSubjects($event, $subject, $parsedParameters);
 			} else {
-				$subject = $this->l->t('{file} downloaded via public link');
+				$subject = $this->l->t('{file} downloaded by {gk_ip} via public link');
 				$this->setSubjects($event, $subject, $parsedParameters);
 				$event = $this->eventMerger->mergeEvents('file', $event, $previousEvent);
 			}
 		} elseif ($event->getSubject() === self::SUBJECT_SHARED_FILE_BY_EMAIL_DOWNLOADED
 			|| $event->getSubject() === self::SUBJECT_SHARED_FOLDER_BY_EMAIL_DOWNLOADED) {
-			$subject = $this->l->t('{email} downloaded {file}');
+			$subject = $this->l->t('{email} downloaded {file} by {gk_ip}');
 			$this->setSubjects($event, $subject, $parsedParameters);
 		} else {
 			throw new \InvalidArgumentException();
@@ -102,10 +102,20 @@ class Downloads extends Base {
 							'name' => $parameters[1],
 							'link' => '',
 						],
+						'gk_ip' => [
+								'type' => 'user',
+								'id' => end($parameters),
+								'name' => end($parameters),
+						],
 					];
 				}
 				return [
 					'file' => $this->getFile($parameters[0], $event),
+					'gk_ip' => [
+							'type' => 'user',
+							'id' => end($parameters),
+							'name' => end($parameters),
+					],
 				];
 			case self::SUBJECT_SHARED_FILE_BY_EMAIL_DOWNLOADED:
 			case self::SUBJECT_SHARED_FOLDER_BY_EMAIL_DOWNLOADED:
@@ -115,6 +125,11 @@ class Downloads extends Base {
 						'type' => 'email',
 						'id' => $parameters[1],
 						'name' => $parameters[1],
+					],
+					'gk_ip' => [
+							'type' => 'user',
+							'id' => end($parameters),
+							'name' => end($parameters),
 					],
 				];
 		}
